@@ -64,6 +64,7 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
       ],
       "denyRead": [
         "~/",
+        "~/**/.env",
         "/home/user/some-folder/crt",
         "/home/user/some-other-folder/*/db",
         "/home/user/some-other-folder/*/wp-config.php",

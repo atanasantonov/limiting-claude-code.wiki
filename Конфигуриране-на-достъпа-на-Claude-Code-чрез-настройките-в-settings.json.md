@@ -17,18 +17,88 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
 ```
 
 Където:
-* abi – казва с коя версия на правилата е писан профилът. Правилото userns съществува от AppArmor 4.0 (в Ubuntu 24.04), затова е задължително. Без този ред парсерът използва старите правила.
-* include <tunables/global> – Зарежда глобални променливи, напр. `@{HOME} (= /home/*/)` и `@{PROC} (= /proc/)`, за да не се пишат пътищата на ръка.
-* profile bwrap – сочи към изпълнимия файл. Ядрото слага профила, когато се стартира този файл.
-* flags=(unconfined) – В случая не ограничава нищо. Програмата може всичко, както без профил. Целта е само да има име и да ѝ се даде userns. Може да се комбинират: flags=(complain, attach_disconnected).
-  * enforce – Режимът по подразбиране: забраненото се блокира и се логва.
-  * complain – Нищо не се блокира, само се логва. Използва се, докато пишеш профил.
-  * kill – При забрана процесът се убива веднага, вместо да получи грешка. Има го от AppArmor 4
-  * unconfined – Нищо не се ограничава. Профилът служи само за име и userns.
-  * prompt – Вместо да блокира, пита програма в userspace дали да разреши. Експериментален е, използва се от snap.
-  * audit – Логва и разрешените действия, не само отказите. Логовете стават много.
-  * attach_disconnected – Разрешава достъп до файлове, които са извън видимата файлова система, напр. след pivot_root в контейнер. Често се среща при sandbox-и.
-  * mediate_deleted – Проверява правилата и за файлове, които вече са изтрити, но още са отворени.
-  * chroot_relative / namespace_relative – Дали пътищата в правилата се броят спрямо chroot-а или спрямо mount namespace-а.
-* userns, – Ключовото правило: разрешава създаване на user namespace. Без него се прилага профилът unprivileged_userns и bwrap получава Permission denied. Всяко правило завършва със запетая.
-* include if exists <local/bwrap> – Ако съществува /etc/apparmor.d/local/bwrap, вмъква го тук. Там се пишат локални добавки, които не се презаписват при ъпдейт на пакета.
+* **abi** – казва с коя версия на правилата е писан профилът. Правилото userns съществува от AppArmor 4.0 (в Ubuntu 24.04), затова е задължително. Без този ред парсерът използва старите правила.
+* **include <tunables/global>** – Зарежда глобални променливи, напр. `@{HOME} (= /home/*/)` и `@{PROC} (= /proc/)`, за да не се пишат пътищата на ръка.
+* **profile bwrap** – сочи към изпълнимия файл. Ядрото слага профила, когато се стартира този файл.
+* **flags=(unconfined)** – В случая не ограничава нищо. Програмата може всичко, както без профил. Целта е само да има име и да ѝ се даде userns. Може да се комбинират: flags=(complain, attach_disconnected).
+  * **enforce** – Режимът по подразбиране: забраненото се блокира и се логва.
+  * **complain** – Нищо не се блокира, само се логва. Използва се, докато пишеш профил.
+  * **kill** – При забрана процесът се убива веднага, вместо да получи грешка. Има го от AppArmor 4
+  * **unconfined** – Нищо не се ограничава. Профилът служи само за име и userns.
+  * **prompt** – Вместо да блокира, пита програма в userspace дали да разреши. Експериментален е, използва се от snap.
+  * **audit** – Логва и разрешените действия, не само отказите. Логовете стават много.
+  * **attach_disconnected** – Разрешава достъп до файлове, които са извън видимата файлова система, напр. след pivot_root в контейнер. Често се среща при sandbox-и.
+  * **mediate_deleted** – Проверява правилата и за файлове, които вече са изтрити, но още са отворени.
+  * **chroot_relative** / namespace_relative – Дали пътищата в правилата се броят спрямо chroot-а или спрямо mount namespace-а.
+* **userns**, – Ключовото правило: разрешава създаване на user namespace. Без него се прилага профилът unprivileged_userns и bwrap получава Permission denied. Всяко правило завършва със запетая.
+* **include if exists <local/bwrap>** – Ако съществува /etc/apparmor.d/local/bwrap, вмъква го тук. Там се пишат локални добавки, които не се презаписват при ъпдейт на пакета.
+
+Оттук нататък следва конфигурацията на Claude Code. Конфигурационния файл се намира в `~/.claude/settings.json`. Като аз лично съм го изместил в Drive, за да си го пазя и съм му пуснал symlink на оригиналното място. След известно количество опити проба-грешка, го направих във вид който ми е удобен и за мен работи:
+
+```
+{
+  "env": {
+    "CLAUDE_CODE_DISABLE_MOUSE_CLICKS": "1"
+  },
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true,
+    "additionalDirectories": [
+      "/home/user/some-folder-outside-project-folders",
+      "/home/user/some-other-folder-outside-project-folders"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "enabled": true,
+    "failIfUnavailable": true,    
+    "filesystem": {
+      "allowRead": [
+        "/home/user/.claude/projects/-spevific-project",
+        "/home/user/.gitconfig",
+        "/home/user/.config/git",
+        "/home/user/some-read-only-folder",
+        "/home/user/some-other-read-only-folder"
+      ],
+      "denyRead": [
+        "~/",
+        "/home/user/some-folder/crt",
+        "/home/user/some-other-folder/*/db",
+        "/home/user/some-other-folder/*/wp-config.php",
+        "/home/user/folder-with-credentials"
+      ],
+      "allowManagedReadPathsOnly": true
+    },
+    "network": {
+      "allowedDomains": [
+      	"github.com",
+      	"api.github.com",
+      	"codeload.github.com",
+      	"*.npmjs.org",
+      	"*.claude.com",
+      	"repo.packagist.org",
+      	"wordpress.org",
+      	"wordpress.local"
+      ]
+    }
+  },
+  "tui": "fullscreen"
+}
+```
+
+Където:
+* **CLAUDE_CODE_DISABLE_MOUSE_CLICKS** в средата е единственото нещо, което беше като настройка и беше за да ограничи Claude Code да приема кликовете с мишката в терминала за потвърждение.
+* **permissions** са правила извън sandbox и не касаят изолацията и съответно:
+   * **blockReadsOutsideWorkingDirectories** задължително `true`
+   * **blockWritesOutsideWorkingDirectories** задължително `true`
+   * additionalDirectories - с тях даваме право на агента да чете и пише, докато работим в проект, който е в друга папка, но поради една или друга причина искаме да можем да пишем и в тези.
+ * sandbox - това е което ни трябва за изолирана среда
+   * enabled - ясно
+   * enabled - ясно
+   * enabled - ясно
+   * enabled - ясно
+
+
+
+

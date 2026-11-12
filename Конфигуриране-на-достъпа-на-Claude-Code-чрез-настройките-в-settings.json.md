@@ -50,9 +50,8 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
   },
   "sandbox": {
     "enabled": true,
-    "allowUnsandboxedCommands": false,
-    "enabled": true,
     "failIfUnavailable": true,    
+    "allowUnsandboxedCommands": false,    
     "filesystem": {
       "allowRead": [
         "/home/user/.claude/projects/-spevific-project",
@@ -90,20 +89,23 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
 Където:
 * **CLAUDE_CODE_DISABLE_MOUSE_CLICKS** в средата е единственото нещо, което беше като настройка и беше за да ограничи Claude Code да приема кликовете с мишката в терминала за потвърждение.
 * **permissions** са правила извън sandbox и не касаят изолацията и съответно:
-   * **[blockReadsOutsideWorkingDirectories](https://code.claude.com/docs/en/settings-reference#permissions-blockreadsoutsideworkingdirectories)** задължително `true`
-   * **blockWritesOutsideWorkingDirectories** задължително `true`
-   * additionalDirectories - с тях даваме право на агента да чете и пише, докато работим в проект, който е в друга папка, но поради една или друга причина искаме да можем да пишем и в тези.
+   * **blockReadsOutsideWorkingDirectories** - задължително `true`
+   * **blockWritesOutsideWorkingDirectories** - задължително `true`
+   * **additionalDirectories** - с тях даваме право на агента да чете и пише, докато работим в проект, който е в друга папка, но поради една или друга причина искаме да можем да пишем и в тези.
  * sandbox - това е което ни трябва за изолирана среда
-   * enabled - ясно
-   * allowUnsandboxedCommands - задължително `false`
-   * failIfUnavailable - задължително `true`, за да може ако sandbox-а ни (Bubblewrap) не стартира да не стартира и Claude Code
-   * filesystem - тук можем да разрешаваме или забраняваме четене на определени места във файловата система. По подразбиране в sandbox Claude Code има права за четене и писане само в папката на проекта.
-     * allowRead - места във файловата система до които искаме да му дадем достъп за четене извън папката на проекта.
-     * denyRead - места във файловата система до които искаме да го ограничим. Работи подобно на .gitignore, като така може да му ограничим достъпа до опредлени папки или файлове, които съдържат чувствителни данни и в папката на проект в който се работи. Примерното правило включва и wildcard, който също може да се ползва.
-     * allowManagedReadPathsOnly - странна опция, която е като вратичка, която ако оставиш отворена, все едно не си в изолирна среда
-
+   * **enabled** - ясно
+   * **failIfUnavailable** - задължително `true`, за да може ако sandbox-а ни (Bubblewrap) не стартира да не стартира и Claude Code. В противен случай Claude Code тръгва без да каже нищо и не работи в изолирана среда.
+   * **allowUnsandboxedCommands** - задължително `false`   
+   * **filesystem** - тук можем да разрешаваме или забраняваме четене на определени места във файловата система. По подразбиране в sandbox Claude Code има права за четене и писане само в папката на проекта.
+     * **allowRead** - места във файловата система до които искаме да му дадем достъп за четене извън папката на проекта.
+     * **denyRead** - места във файловата система до които искаме да го ограничим. Работи подобно на .gitignore, като така може да му ограничим достъпа до опредлени папки или файлове, които съдържат чувствителни данни и в папката на проект в който се работи. Примерното правило включва и wildcard, който също може да се ползва.
+     * **allowManagedReadPathsOnly** - странна опция, която е като вратичка, която ако оставиш отворена, все едно не си в изолирна среда 
+   * **network** - няма нужда от обяснения
 
 Всички параметри на настройките са налични в [документацията на Claude Code](https://code.claude.com/docs/en/overview)
+
+Тестове:
+//TODO
 
 
 

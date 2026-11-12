@@ -33,6 +33,8 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
 * **userns**, – Ключовото правило: разрешава създаване на user namespace. Без него се прилага профилът unprivileged_userns и bwrap получава Permission denied. Всяко правило завършва със запетая.
 * **include if exists <local/bwrap>** – Ако съществува /etc/apparmor.d/local/bwrap, вмъква го тук. Там се пишат локални добавки, които не се презаписват при ъпдейт на пакета.
 
+Изолацията на ниво достъп до интернет става чрез [socat](https://www.man7.org/linux/man-pages/man1/socat.1.html), като там не се налага да правим нищо допълнително.
+
 Оттук нататък следва конфигурацията на Claude Code. Конфигурационния файл се намира в `~/.claude/settings.json`. Като аз лично съм го изместил в Drive, за да си го пазя и съм му пуснал symlink на оригиналното място. След известно количество опити проба-грешка, го направих във вид който ми е удобен и за мен работи:
 
 ```
@@ -103,6 +105,8 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
    * **network** - няма нужда от обяснения
 
 Всички параметри на настройките са налични в [документацията на Claude Code](https://code.claude.com/docs/en/overview)
+
+
 
 Тестове:
 //TODO

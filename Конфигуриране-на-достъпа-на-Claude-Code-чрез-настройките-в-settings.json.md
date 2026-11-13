@@ -96,7 +96,7 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
 * **permissions** са правила извън sandbox, които не касаят изолацията. Съответно:
    * **defaultMode** - `default` е еквивалент на manual и изисква преглед на всяко действие. В приложението се сменя с Shift+Tab и отдолу вляво се вижда съответния режим - примерно `manual mode on`. Другите може да се видят [тук](https://code.claude.com/docs/en/permission-modes). При `auto` (който не аз лично не мисля че бих използвал) има отделна класификация [тук](https://code.claude.com/docs/en/auto-mode-config#edit-rules-from-permissions)
    * **blockReadsOutsideWorkingDirectories** - задължително `true`
-   * **blockWritesOutsideWorkingDirectories** - задължително `true`
+   * **blockWritesOutsideWorkingDirectories** - задължително `true`. Една от основните настройки, която би трябвало да ни пази.
    * **additionalDirectories** - с тях даваме право на агента да чете и пише, докато работим в проект, който е в друга папка, но поради една или друга причина искаме да можем да пишем и в тези.
  * sandbox - това е което ни трябва за изолирана среда
    * **enabled** - ясно

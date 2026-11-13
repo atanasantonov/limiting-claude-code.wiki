@@ -1,0 +1,55 @@
+Следващия слой изолация под който може да работи sandbox e като стартираме Claude Code през негов потребител, който е специално създаден за целта.
+
+
+Спираме достъпа до нашата home папка с:
+`chmod 700 /home/user`
+
+Създаваме потребител **claude-code** с команда `useradd`:
+
+`sudo useradd -m -s /bin/bash claude-code`
+
+където:
+ * **useradd** - по-ниско ниво на **adduser** и трябва за всичко да се дадат параметри
+ * **-m** - създава home директория на потребителя
+ * **-s /bin/bash** - задава login shell, като негова първа програма (в случая вместо /bin/sh, която няма история със стрелките и autocomplete)
+ * **claude-code** - името на потребителя
+
+Проверка дали има папка в home и с какви права с `ls -ld /home/*`
+Поверка с `getent passwd claude-code` и очакван резултат **claude-code:x:1001:1002::/home/claude-code:/bin/bash**
+Проверка дали членува в опасни групи с `id claude-code` и очкаван резултат **uid=1001(claude-code) gid=1002(claude-code) groups=1002(claude-code)**. uid и gid може и да не са тези, ако има и други потребители, но не трябва да има други групи, като **sudo**, **adm**, **docker** и др.
+
+След това забраняваме логването с парола с:
+`sudo passwd -l claude-code`
+
+Проверка дали паролата му е заключена с `sudo passwd -S claude-code` и очакван резултат **claude-code L 2026-11-11 0 99999 7 -1**. L значи че не може да влзиза с парола, последна промяна/заключване на 2026-11-11, 0 може да сменя веднага, 99999 не изтича, предупреждава 7 дни преди изтичане (без значение в слчуая) и -1 е че акаунтът не се икзлючва след изтичане.
+
+И логване по SSH, като в **/etc/ssh/sshd_config** добавим:
+`DenyUsers claude-code` 
+
+Проверка дали потребителя има sudo права с `sudo -l -U claude-code` и очакван резултат **User claude-code is not allowed to run sudo on ...**
+
+След това ни трябва инсталация на Claude Code. До момента има локална, която е само за основния потребител. Има вариант да има отделна за **claude-code**, но предпочитам глобална, за да се намали вероятността claude-code да модифицира сам собствената си инсталация или настройките. Инсталираме го в `/usr/local/bin`, като `root`:
+
+`sudo install -o root -g root -m 755 /home/user/.local/share/claude/versions/2.1.323 /usr/local/bin/claude`
+
+Създаваме скрипт за автоматично обновяване [update-claude-code.sh](https://github.com/atanasantonov/limiting-claude-code/blob/main/update-calude.sh) и го копираме:
+```
+f=/path-to-downloaded/update-calude.sh
+bash -n "$f" && sudo install -o root -g root -m 755 "$f" /usr/local/sbin/update-claude && rm "$f"
+```
+
+Изключваме автоматичното обновяване, защото няма да може да пише там и е възможно да се свали в home папката и да започне да работи оттам, което не искаме:
+
+```
+sudo install -d -o root -g root -m 755 /etc/claude-code
+echo '{ "env": { "DISABLE_AUTOUPDATER": "1" } }' | sudo tee /etc/claude-code/managed-settings.json >/dev/null
+sudo chmod 644 /etc/claude-code/managed-settings.json
+```
+
+
+
+
+
+
+
+

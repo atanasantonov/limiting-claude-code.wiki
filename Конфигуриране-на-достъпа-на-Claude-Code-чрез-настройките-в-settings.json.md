@@ -93,8 +93,8 @@ profile bwrap /usr/bin/bwrap flags=(unconfined) {
 
 Където:
 * **CLAUDE_CODE_DISABLE_MOUSE_CLICKS** в средата е единственото нещо, което беше като настройка и беше за да ограничи Claude Code да приема кликовете с мишката в терминала за потвърждение.
-* **permissions** са правила извън sandbox и не касаят изолацията и съответно:
-   * **defaultMode** - много важен параметър и най-добре на `manual`. При отворен терминал се сменя с Shift+Tab
+* **permissions** са правила извън sandbox, които не касаят изолацията. Съответно:
+   * **defaultMode** - `default` е еквивалент на manual и изисква преглед на всяко действие. В приложението се сменя с Shift+Tab и отдолу вляво се вижда съответния режим - примерно `manual mode on`. Другите може да се видят [тук](https://code.claude.com/docs/en/permission-modes). При `auto` (който не аз лично не мисля че бих използвал) има отделна класификация [тук](https://code.claude.com/docs/en/auto-mode-config#edit-rules-from-permissions)
    * **blockReadsOutsideWorkingDirectories** - задължително `true`
    * **blockWritesOutsideWorkingDirectories** - задължително `true`
    * **additionalDirectories** - с тях даваме право на агента да чете и пише, докато работим в проект, който е в друга папка, но поради една или друга причина искаме да можем да пишем и в тези.

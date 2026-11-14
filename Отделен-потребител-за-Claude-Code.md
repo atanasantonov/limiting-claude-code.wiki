@@ -32,20 +32,30 @@
 
 `sudo install -o root -g root -m 755 /home/user/.local/share/claude/versions/2.1.323 /usr/local/bin/claude`
 
-Създаваме скрипт за автоматично обновяване [update-claude-code.sh](https://github.com/atanasantonov/limiting-claude-code/blob/main/update-calude.sh) и го копираме:
+Създаваме скрипт за автоматично обновяване [update-claude-code.sh](https://github.com/atanasantonov/limiting-claude-code/blob/main/update-calude.sh). Скриптът е тестван и работи. След като е свален се мести в /usr папката и се стартира оттам.
 ```
 f=/path-to-downloaded/update-calude.sh
 bash -n "$f" && sudo install -o root -g root -m 755 "$f" /usr/local/sbin/update-claude && rm "$f"
 ```
+Командите са:
+`update-claude --check` - показва текуща версия и ъпдейт, ако има наличен (без sudo)
+`sudo update-claude` - сваля последната версия
+`sudo update-claude stable` - сваля от stable клона
+`sudo update-claude 2.1.322` - сваля конкретна версия
 
-Изключваме автоматичното обновяване, защото няма да може да пише там и е възможно да се свали в home папката и да започне да работи оттам, което не искаме:
-
+Изключваме автоматичното обновяване в `managed-settings.json`, който е с по-висок приоритет от стандартния `settings.json`. Целта тук е да се изключи автоматичното обновяване, защото новия потребител няма да може да пише там и е възможно да се свали в home папката и да започне да работи оттам, което не искаме:
 ```
 sudo install -d -o root -g root -m 755 /etc/claude-code
 echo '{ "env": { "DISABLE_AUTOUPDATER": "1" } }' | sudo tee /etc/claude-code/managed-settings.json >/dev/null
 sudo chmod 644 /etc/claude-code/managed-settings.json
 ```
 
+Следва изтриване на локалната инсталация, ако има такава:
+```
+rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && rmdir ~/.claude/downloads && hash -r && which -a claude
+```
+
+Следва проверка - `claude doctor` трябва да покаже, че **claude** се стартира от `/usr/local/lib/claude-code/versions/*`(накъдето `/usr/local/bin/claude` е насочен към активната версия от скрипта **update-claude**) и че автоматичните ъпдейти са изключени.
 
 
 

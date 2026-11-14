@@ -43,10 +43,30 @@ bash -n "$f" && sudo install -o root -g root -m 755 "$f" /usr/local/sbin/update-
 `sudo update-claude stable` - сваля от stable клона
 `sudo update-claude 2.1.322` - сваля конкретна версия
 
-Изключваме автоматичното обновяване в `managed-settings.json`, който е с по-висок приоритет от стандартния `settings.json`. Целта тук е да се изключи автоматичното обновяване, защото новия потребител няма да може да пише там и е възможно да се свали в home папката и да започне да работи оттам, което не искаме:
+Изключваме автоматичното обновяване в `managed-settings.json`, който е с по-висок приоритет от стандартния `settings.json`. Целта тук е да се изключи автоматичното обновяване, защото новия потребител няма да може да пише там и е възможно да се свали в home папката и да започне да работи оттам, което не искаме. Заедно с това прехвърляме други задължителни настройки, които не искаме да бъдат презаписани на ниво потребител:
 ```
 sudo install -d -o root -g root -m 755 /etc/claude-code
-echo '{ "env": { "DISABLE_AUTOUPDATER": "1" } }' | sudo tee /etc/claude-code/managed-settings.json >/dev/null
+echo '{
+  "env": {
+    "DISABLE_AUTOUPDATER": "1" =,
+    "CLAUDE_CODE_DISABLE_MOUSE_CLICKS": "1"
+  },
+  "permissions": {
+    "defaultMode": "default",
+    "blockReadsOutsideWorkingDirectories": true,
+    "blockWritesOutsideWorkingDirectories": true
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,    
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": ["docker compose *"],
+    "filesystem": {
+      "allowManagedReadPathsOnly": true
+    }
+  },
+  "tui": "fullscreen"
+}' | sudo tee /etc/claude-code/managed-settings.json >/dev/null
 sudo chmod 644 /etc/claude-code/managed-settings.json
 ```
 
@@ -55,7 +75,18 @@ sudo chmod 644 /etc/claude-code/managed-settings.json
 rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && rmdir ~/.claude/downloads && hash -r && which -a claude
 ```
 
-Следва проверка - `claude doctor` трябва да покаже, че **claude** се стартира от `/usr/local/lib/claude-code/versions/*`(накъдето `/usr/local/bin/claude` е насочен към активната версия от скрипта **update-claude**) и че автоматичните ъпдейти са изключени.
+Следва проверка - `claude doctor` трябва да покаже, че **claude** се стартира от `/usr/local/lib/claude-code/versions/*` (накъдето `/usr/local/bin/claude` е насочен към активната версия от скрипта **update-claude**) и че автоматичните ъпдейти са изключени. 
+
+Вероятно ще има грешка че липсва файлът от който са стартира:
+```
+1 warning found                                                                                                                                                             
+  - claude command at /home/user/.local/bin/claude missing or broken                                                                                                          
+    Fix: Run claude install to repair the installation. 
+```
+Това е защото е имало локална инсталация и не пречи. Любезните предложения на Claude Code за инсталация и поправки ги пропускаме, за да не го инсталира пак локално.
+
+
+
 
 
 

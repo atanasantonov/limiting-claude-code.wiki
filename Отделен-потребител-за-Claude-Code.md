@@ -48,7 +48,7 @@ bash -n "$f" && sudo install -o root -g root -m 755 "$f" /usr/local/sbin/update-
 sudo install -d -o root -g root -m 755 /etc/claude-code
 echo '{
   "env": {
-    "DISABLE_AUTOUPDATER": "1" =,
+    "DISABLE_AUTOUPDATER": "1",
     "CLAUDE_CODE_DISABLE_MOUSE_CLICKS": "1"
   },
   "permissions": {

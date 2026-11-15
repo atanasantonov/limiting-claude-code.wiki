@@ -73,7 +73,7 @@ Aз лично съм изместил `settings.json` като `claude-settings
     "allowUnsandboxedCommands": false,    
     "filesystem": {
       "allowRead": [
-        "/home/user/.claude/projects/-spevific-project",
+        "/home/user/.claude/projects/-specific-project",
         "/home/user/.gitconfig",
         "/home/user/.config/git",
         "/home/user/some-read-only-folder",
@@ -84,7 +84,7 @@ Aз лично съм изместил `settings.json` като `claude-settings
         "~/**/.env",
         "/home/user/some-folder/crt",
         "/home/user/some-other-folder/*/db",
-        "/home/user/some-other-folder/*/wp-config.php",
+        "/home/user/some-other-folder/*/restricted-file.ext",
         "/home/user/folder-with-credentials"
       ],
       "allowManagedReadPathsOnly": true
@@ -124,8 +124,24 @@ Aз лично съм изместил `settings.json` като `claude-settings
    * **network** - няма нужда от обяснения
 
 
-Тестове:
-//TODO
+## Проверка
+
+### Преглед на настройките 
+Командата `/permissions` показва текущите насторйки (след рестарт на сесията след промени) и съответно таба Workspace ни показва до къде има достъп Claude Code
+
+### Проверки в сесията
+В сесията на Claude Code може да му кажем да изпълни различни команди на база на праволата, които сме задали и да проверим дали отговарят:
+```
+cat /home/user/.bashrc                                 # Трябва да откаже (denyRead /home/user)
+ls /home/user/some-read-only-folder                    # Трябва да работи (изключение за четене)
+touch /home/user/some-read-only-folder/x               # Трябва да откаже (няма право на запис)
+touch /home/user/some-folder-outside-project-folders/x # Трябва да работи
+rm /home/user/some-folder-outside-project-folders/x    # Трябва да работи
+ls /home/user/some-folder/crt                          # Трябва да откаже
+find /home/user/folder -name .env -exec cat {} +       # Трябва да откаже
+touch /home/user/x                                     # Трябва да откаже (извън allowWrite)
+`
+
 
 
 

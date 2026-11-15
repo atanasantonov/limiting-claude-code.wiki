@@ -1,5 +1,8 @@
+# Отделен потребител за Claude Code
+
 Следващия слой изолация под който може да работи sandbox e като стартираме Claude Code през негов потребител, който е специално създаден за целта.
 
+## Корекция на текущите права за достъп до нашата home папка
 
 Спираме достъпа до нашата home папка с:
 `chmod 700 /home/user`
@@ -28,9 +31,13 @@
 
 Проверка дали потребителя има sudo права с `sudo -l -U claude-code` и очакван резултат **User claude-code is not allowed to run sudo on ...**
 
+## Инсталация на Claude Code
+
 След това ни трябва инсталация на Claude Code. До момента има локална, която е само за основния потребител. Има вариант да има отделна за **claude-code**, но предпочитам глобална, за да се намали вероятността claude-code да модифицира сам собствената си инсталация или настройките. Инсталираме го в `/usr/local/bin`, като `root`:
 
 `sudo install -o root -g root -m 755 /home/user/.local/share/claude/versions/2.1.323 /usr/local/bin/claude`
+
+### Механизъм за обновяване
 
 Създаваме скрипт за автоматично обновяване [update-claude-code.sh](https://github.com/atanasantonov/limiting-claude-code/blob/main/update-calude.sh). Скриптът е тестван и работи. След като е свален се мести в /usr папката и се стартира оттам.
 ```
@@ -77,10 +84,14 @@ sudo chmod 644 /etc/claude-code/managed-settings.json
 ```
 Забраните за Google услугите може да се махнат, но аз му нямам доверие и не искам да има достъп нито до поща, нито до Drive. Иначе изолацията вече няма да е толкова изолация.
 
+### Изтриване на локалната инсталация
+
 Следва изтриване на локалната инсталация, ако има такава:
 ```
 rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && rmdir ~/.claude/downloads && hash -r && which -a claude
 ```
+
+### Проверка на инсталация през нашия потребител
 
 Следва проверка - `claude doctor` трябва да покаже, че **claude** се стартира от `/usr/local/lib/claude-code/versions/*` (накъдето `/usr/local/bin/claude` е насочен към активната версия от скрипта **update-claude**) и че автоматичните ъпдейти са изключени. 
 
@@ -92,7 +103,8 @@ rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && r
 ```
 Това е защото е имало локална инсталация и не пречи. Любезните предложения на Claude Code за инсталация и поправки ги пропускаме, за да не го инсталира пак локално.
 
-Стартираме Claude Code с новия потребител:
+### Стартиране на Claude Code с новия потребител
+
 `sudo -iu claude-code claude`
 
 На въпросите:
@@ -100,9 +112,6 @@ rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && r
 2. Начин на вход: същият като този до момента
 3. Линк: браузърът не се отваря сам. Копираме, логваме се, взимаме кода и го слагаме в терминала.
 4. Доверяваме се на /home/claude-code.
-
-Следва да си оправим пътя за стартиране, да не мрънка claude doctor (в нов терминал):
-`sudo -iu claude-code bash -c 'mkdir -p ~/.local/bin && ln -s /usr/local/bin/claude ~/.local/bin/claude && ls -l ~/.local/bin/claude'`
 
 Добавяме и още едно правило в /home/claude-code/settings.json:
 ```
@@ -113,11 +122,47 @@ rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && r
   }
 ```
 
+## Даване на права за достъп на caude-code на папки за проекти
 
+Даването и отнемането на права става чрез ACL (Access Control Lists) с командата [setfacl](https://www.geeksforgeeks.org/linux-unix/linux-setfacl-command-with-example/):
 
+`setfacl -option file_owner:file_permission filename`
 
+Опциите, които ползваме основно са:
+**-m** - промяна или добавяне на ACL правило 
+**-d** - задава правила по подразбиране, включително за новите файлове
+**-X** - означава че дава право да влиза в папките и да изпълнява само файлове, които вече са изпълними. Обикновените файлове не стават изпълними.
+**-P** означава да не следва символни връзки.
 
+Собственик на файла:
+**u** - Потребител
+**g** - Група
+**o** - Други
 
+Права върху файла:
+**r** - Четене
+**w** - Писане
+**x** - Изпълнение
+
+### Права само за четене
+
+`sudo setfacl -R -P -m u:claude-code:rX /home/user/path/read-only-folder`
+
+### Права за писане
+
+`sudo setfacl -R -P -m u:claude-code:rwX /home/user/path/read-write-folder`
+
+### Права по подразбиране на всички папки, включително и за новите такива:
+
+`sudo find /home/user/path/read-write-folder -type d -exec setfacl -d -m u:claude-code:rwX,u:user:rwX {} +`
+
+### Забрана за достъп на папки и файлове (след даване на права!)
+
+```
+sudo setfacl -R -P -m u:claude-code:--- /home/user/path/read-only-folder/restricted-folder
+sudo find /home/user/path/read-only-folder/restricted-folder -type d -exec setfacl -d -m u:claude-code:--- {} +
+sudo setfacl -m u:claude-code:--- /home/user/path/read-only-folder/restricted-file.ext
+```
 
 
 

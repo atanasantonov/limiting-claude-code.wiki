@@ -54,7 +54,13 @@ echo '{
   "permissions": {
     "defaultMode": "default",
     "blockReadsOutsideWorkingDirectories": true,
-    "blockWritesOutsideWorkingDirectories": true
+    "blockWritesOutsideWorkingDirectories": true,
+    deny": [
+      "mcp__claude_ai_Gmail",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude_ai_Google_Drive",
+      "mcp__claude_ai_Claude_Docs"
+    ]
   },
   "sandbox": {
     "enabled": true,
@@ -69,6 +75,7 @@ echo '{
 }' | sudo tee /etc/claude-code/managed-settings.json >/dev/null
 sudo chmod 644 /etc/claude-code/managed-settings.json
 ```
+Забраните за Google услугите може да се махнат, но аз му нямам доверие и не искам да има достъп нито до поща, нито до Drive. Иначе изолацията вече няма да е толкова изолация.
 
 Следва изтриване на локалната инсталация, ако има такава:
 ```
@@ -84,6 +91,30 @@ rm ~/.local/bin/claude && rm -r ~/.local/share/claude ~/.local/state/claude && r
     Fix: Run claude install to repair the installation. 
 ```
 Това е защото е имало локална инсталация и не пречи. Любезните предложения на Claude Code за инсталация и поправки ги пропускаме, за да не го инсталира пак локално.
+
+Стартираме Claude Code с новия потребител:
+`sudo -iu claude-code claude`
+
+На въпросите:
+1. Тема по избор (Dark примерно).
+2. Начин на вход: същият като този до момента
+3. Линк: браузърът не се отваря сам. Копираме, логваме се, взимаме кода и го слагаме в терминала.
+4. Доверяваме се на /home/claude-code.
+
+Следва да си оправим пътя за стартиране, да не мрънка claude doctor (в нов терминал):
+`sudo -iu claude-code bash -c 'mkdir -p ~/.local/bin && ln -s /usr/local/bin/claude ~/.local/bin/claude && ls -l ~/.local/bin/claude'`
+
+Добавяме и още едно правило в /home/claude-code/settings.json:
+```
+"permissions": {
+    "deny": [
+      "mcp__claude-artifacts"
+    ]
+  }
+```
+
+
+
 
 
 
